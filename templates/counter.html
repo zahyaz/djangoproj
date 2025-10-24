@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{ title }}</title>
+    <!-- Uses the 'title' from context in the view -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      /* Quick lightweight styling so it looks decent without external files */
+      body {
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        margin: 2rem;
+      }
+      .card {
+        max-width: 480px;
+        padding: 1.5rem;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+      }
+      h1 {
+        margin: 0 0 1rem;
+        font-size: 1.4rem;
+      }
+      .count {
+        font-size: 3rem;
+        font-weight: 700;
+        margin: 1rem 0;
+      }
+      button {
+        padding: 0.7rem 1rem;
+        font-size: 1rem;
+        border-radius: 8px;
+        border: 1px solid #888;
+        cursor: pointer;
+      }
+      .muted {
+        color: #666;
+        font-size: 0.9rem;
+        margin-top: 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>{{ title }}</h1>
+      <!-- Renders as "Public Counter (Client-Side Demo)" -->
+
+      <!-- Where we show the current count -->
+      <div class="count" id="count">0</div>
+
+      <!-- The button users click to increment -->
+      <button id="incBtn" type="button">+ Increase</button>
+
+      <p class="muted">
+        This count is stored in your browser only (client side). Refresh to see
+        it persist here.
+      </p>
+    </div>
+
+    <script>
+        /*
+        This script makes the page interactive.
+
+        Key ideas:
+        - We store the number in localStorage (a browser key-value store).
+        - When the page loads, we read the saved count and display it.
+        - When the button is clicked, we add 1, save it back, and update the display.
+      */
+
+        // A unique key name for this page's counter in localStorage
+        const STORAGE_KEY = "public_counter_demo";
+
+        // 'starting_count' comes from Django context; it's optional and used as a fallback.
+        // The template tag {{ starting_count|default:0 }} injects a NUMBER into the HTML.
+        const startingCount = Number({{ starting_count| default:0 }});
+
+        // Helper: read the current count (from localStorage if present, otherwise startingCount)
+        function getCount() {
+          const saved = localStorage.getItem(STORAGE_KEY); // returns a string or null
+          return saved !== null ? Number(saved) : startingCount; // ensure we return a number
+        }
+
+        // Helper: save the count and update what the user sees
+        function setCount(value) {
+          localStorage.setItem(STORAGE_KEY, String(value)); // localStorage stores strings
+          document.getElementById("count").textContent = value; // update the number on screen
+        }
+
+        // Initialize the display when the page loads
+        setCount(getCount());
+
+        // Add a click handler to the button: +1 each time it's clicked
+        document.getElementById("incBtn").addEventListener("click", () => {
+          const next = getCount() + 1;
+          setCount(next);
+        });
+    </script>
+  </body>
+</html>
